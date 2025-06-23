@@ -1,0 +1,17 @@
+services:
+  ikaconnect-calculation:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile
+      target: ${MODE:-build}
+    volumes:
+      - ./logs:/app/logs
+      - ${SSH_AUTH_SOCK}:/ssh-agent
+    environment:
+      - BUILD_TYPE=${BUILD_TYPE:-release}
+      - GENERATE_PACKAGE=${GENERATE_PACKAGE:-false}
+      - REBUILD=${REBUILD:-false}
+      - FRESH=${FRESH:-false}
+      - SSH_AUTH_SOCK=/ssh-agent
+      - TOKEN=${TOKEN:-}
+      - CONTAINER=true

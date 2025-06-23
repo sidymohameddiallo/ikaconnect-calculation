@@ -1,0 +1,3 @@
+{
+  "*.{c,cc,cpp,h,hh,hpp}": ["npm run format", "npm run lint"]
+}

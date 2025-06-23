@@ -1,0 +1,27 @@
+{
+  "name": "ikaconnect-calculation",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "prepare": "husky || true",
+    "format": "bash bin/format.bash",
+    "lint": "bash bin/lint.bash",
+    "configure": "bash bin/configure.bash",
+    "build": "bash bin/build.bash",
+    "test": "bash bin/test.bash",
+    "installation": "bash bin/install.bash",
+    "uninstallation": "bash bin/uninstall.bash",
+    "commit": "cz --hook || true",
+    "commitlint": "commitlint --edit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "lint-staged": "^15.5.2"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "hidden": true,
+      "description": "Default configuration",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "YES"
+      }
+    },
+    {
+      "name": "windows",
+      "hidden": false,
+      "description": "Windows configuration",
+      "inherits": "default",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_RELEASE": "/O2 /DNDEBUG",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "/O2 /Zi",
+        "CMAKE_C_FLAGS_DEBUG": "/Od /Zi /Wall /Wextra /Wpedantic /WX",
+        "CMAKE_C_FLAGS_MINSIZEREL": "/Os /DNDEBUG"
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": false,
+      "description": "Linux configuration",
+      "inherits": "default",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O3 -g",
+        "CMAKE_C_FLAGS_DEBUG": "-O0 -g -Wall -Wextra -Wpedantic -Werror -Wshadow",
+        "CMAKE_C_FLAGS_MINSIZEREL": "-Os -DNDEBUG"
+      }
+    },
+    {
+      "name": "macos",
+      "hidden": false,
+      "description": "macOS configuration",
+      "inherits": "default",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O3 -g",
+        "CMAKE_C_FLAGS_DEBUG": "-O0 -g -Wall -Wextra -Wpedantic -Werror -Wshadow",
+        "CMAKE_C_FLAGS_MINSIZEREL": "-Os -DNDEBUG"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "hidden": true,
+      "configurePreset": "default",
+      "description": "Default build"
+    },
+    {
+      "name": "windows",
+      "hidden": false,
+      "configurePreset": "windows",
+      "description": "Windows build",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": false,
+      "configurePreset": "linux",
+      "description": "Linux build",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "macos",
+      "hidden": false,
+      "configurePreset": "macos",
+      "description": "macOS build",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "hidden": true,
+      "description": "Default test",
+      "configurePreset": "default",
+      "output": {
+        "verbosity": "verbose",
+        "outputOnFailure": true,
+        "outputLogFile": "logs/test.log"
+      },
+      "execution": { 
+        "stopOnFailure": false, 
+        "interactiveDebugging": true, 
+        "noTestsAction": "default"
+      }
+    },
+    {
+      "name": "windows",
+      "hidden": false,
+      "inherits": "default",
+      "description": "Windows test",
+      "configurePreset": "windows",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": false,
+      "inherits": "default",
+      "description": "Linux test",
+      "configurePreset": "linux",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "macos",
+      "hidden": false,
+      "inherits": "default",
+      "description": "macOS test",
+      "configurePreset": "macos",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    }
+  ]
+}

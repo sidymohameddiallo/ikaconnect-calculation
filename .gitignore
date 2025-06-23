@@ -1,0 +1,19 @@
+# IDE and cache and local config
+.vscode
+.cache
+__pycache__
+
+# Directories
+build
+coverage
+logs
+docs
+Testing
+node_modules
+
+# Specific files
+clang-tidy-fixes.yaml
+.env
+
+# Ignores
+!.gitkeep
