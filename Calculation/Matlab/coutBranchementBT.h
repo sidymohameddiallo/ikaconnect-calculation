@@ -9,6 +9,7 @@
 #define COUTBRANCHEMENTBT_H
 
 /* Include files */
+#include "Ikaconnect_calcul_types.h"
 #include "rtwtypes.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -18,12 +19,10 @@ extern "C" {
 #endif
 
 /* Function Declarations */
-double coutBranchementBT(const char grd_data[], const int grd_size[2],
-                         double Lb, const char typeBranchement_data[],
-                         const int typeBranchement_size[2],
-                         const char commune_data[], const int commune_size[2],
-                         double s, const char phases_data[],
-                         const int phases_size[2], double puissance,
+double coutBranchementBT(const emxArray_char_T *grd, double Lb,
+                         const emxArray_char_T *typeBranchement,
+                         const emxArray_char_T *commune, double s,
+                         const emxArray_char_T *phases, double puissance,
                          double *cbTTC);
 
 #ifdef __cplusplus

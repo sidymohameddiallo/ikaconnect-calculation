@@ -7,338 +7,176 @@
 
 /* Include files */
 #include "coutBranchementBT.h"
+#include "Ikaconnect_calcul_internal_types.h"
+#include "Ikaconnect_calcul_types.h"
+#include "prix_branchement.h"
 #include "strcmp.h"
 #include <string.h>
 
 /* Function Definitions */
-double coutBranchementBT(const char grd_data[], const int grd_size[2],
-                         double Lb, const char typeBranchement_data[],
-                         const int typeBranchement_size[2],
-                         const char commune_data[], const int commune_size[2],
-                         double s, const char phases_data[],
-                         const int phases_size[2], double puissance,
+double coutBranchementBT(const emxArray_char_T *grd, double Lb,
+                         const emxArray_char_T *typeBranchement,
+                         const emxArray_char_T *commune, double s,
+                         const emxArray_char_T *phases, double puissance,
                          double *cbTTC)
 {
-  double c_costs_GREENALP_AUTRE_colonneD;
-  double c_costs_GREENALP_AUTRE_colonne_;
-  double c_costs_GREENALP_GRENOBLE_colon;
-  double c_costs_GREENALP_GRENOBLE_compl;
-  double c_costs_STRASBOURGELEC_mono12kV;
-  double c_costs_STRASBOURGELEC_mono3kVA;
-  double c_costs_STRASBOURGELEC_tri_comp;
-  double c_costs_STRASBOURGELEC_tri_priv;
-  double c_costs_STRASBOURGELEC_tri_publ;
+  c_struct_T costs_STRASBOURGELEC;
+  e_struct_T costs_GREENALP;
+  double b_expl_temp[2];
+  double c_costs_GEREDIS_completAerosout[2];
+  double c_expl_temp[2];
+  double costs_ENEDIS_complet[2];
+  double costs_ENEDIS_liaisonPrive[2];
+  double costs_ENEDIS_liaisonPublic[2];
+  double costs_GEREDIS_completSouterrain[2];
+  double costs_GEREDIS_liaisonPrive[2];
+  double costs_GEREDIS_liaisonPublic[2];
+  double d_expl_temp[2];
+  double expl_temp[2];
   double cbHT;
-  double d_costs_GREENALP_GRENOBLE_colon;
-  double d_costs_GREENALP_GRENOBLE_compl;
-  double d_costs_STRASBOURGELEC_mono12kV;
-  double d_costs_STRASBOURGELEC_mono3kVA;
-  double d_costs_STRASBOURGELEC_tri_comp;
-  double d_costs_STRASBOURGELEC_tri_priv;
-  double d_costs_STRASBOURGELEC_tri_publ;
-  double e_costs_GREENALP_GRENOBLE_compl;
-  double e_costs_STRASBOURGELEC_mono12kV;
-  double e_costs_STRASBOURGELEC_mono3kVA;
-  double e_costs_STRASBOURGELEC_tri_comp;
-  double e_costs_STRASBOURGELEC_tri_priv;
-  double e_costs_STRASBOURGELEC_tri_publ;
-  double f_costs_GREENALP_GRENOBLE_compl;
-  double f_costs_STRASBOURGELEC_mono12kV;
-  double f_costs_STRASBOURGELEC_mono3kVA;
-  double f_costs_STRASBOURGELEC_tri_comp;
-  double f_costs_STRASBOURGELEC_tri_publ;
-  double g_costs_STRASBOURGELEC_mono12kV;
-  double g_costs_STRASBOURGELEC_mono3kVA;
-  double g_costs_STRASBOURGELEC_tri_comp;
-  double g_costs_STRASBOURGELEC_tri_publ;
-  double h_costs_STRASBOURGELEC_mono12kV;
-  double h_costs_STRASBOURGELEC_mono3kVA;
-  double h_costs_STRASBOURGELEC_tri_comp;
-  double h_costs_STRASBOURGELEC_tri_publ;
-  double i_costs_STRASBOURGELEC_mono12kV;
-  double i_costs_STRASBOURGELEC_mono3kVA;
-  double j_costs_STRASBOURGELEC_mono12kV;
-  double j_costs_STRASBOURGELEC_mono3kVA;
-  double k_costs_STRASBOURGELEC_mono12kV;
-  double k_costs_STRASBOURGELEC_mono3kVA;
-  double l_costs_STRASBOURGELEC_mono12kV;
-  double l_costs_STRASBOURGELEC_mono3kVA;
-  double m_costs_STRASBOURGELEC_mono12kV;
-  double n_costs_STRASBOURGELEC_mono12kV;
-  double o_costs_STRASBOURGELEC_mono12kV;
-  double p_costs_STRASBOURGELEC_mono12kV;
-  double q_costs_STRASBOURGELEC_mono12kV;
   double variable_cost;
   int b_index;
-  short c_costs_ENEDIS_liaisonPublic_id;
-  short c_costs_GEREDIS_completAerosout;
-  short c_costs_GEREDIS_completSouterra;
-  short c_costs_GEREDIS_liaisonPrive_id;
-  short c_costs_GEREDIS_liaisonPublic_i;
-  short c_costs_GREENALP_AUTRE_completA;
-  short c_costs_GREENALP_AUTRE_completS;
-  short costs_ENEDIS_complet_idx_0;
-  short costs_ENEDIS_liaisonPrive_idx_0;
-  short d_costs_GREENALP_AUTRE_completA;
-  short d_costs_GREENALP_AUTRE_completS;
+  /*  cette fonction calcul le cout de branchement pour les puissances qui sont
+   */
+  /*  inferieur ou egale à 36 KVA */
   /*  Initialisation des coûts */
   cbHT = 0.0;
   variable_cost = 0.0;
   /*  Récupération des coûts */
-  /*  costs = struct('ENEDIS',[], 'GEREDIS',[], 'GREENALP',[],
-   * 'dSTRASBOURGELEC',[]); */
-  /*  % Définition des coûts fixes et variables */
-  /*   %Puissance inferieur ou egale 36 KVA; */
-  costs_ENEDIS_complet_idx_0 = 0;
-  c_costs_ENEDIS_liaisonPublic_id = 0;
-  costs_ENEDIS_liaisonPrive_idx_0 = 0;
-  c_costs_GEREDIS_completAerosout = 0;
-  c_costs_GEREDIS_completSouterra = 0;
-  c_costs_GEREDIS_liaisonPublic_i = 0;
-  c_costs_GEREDIS_liaisonPrive_id = 0;
-  c_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  d_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  e_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  f_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  g_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  h_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  c_costs_STRASBOURGELEC_mono12kV = 0.0;
-  d_costs_STRASBOURGELEC_mono12kV = 0.0;
-  e_costs_STRASBOURGELEC_mono12kV = 0.0;
-  f_costs_STRASBOURGELEC_mono12kV = 0.0;
-  g_costs_STRASBOURGELEC_mono12kV = 0.0;
-  h_costs_STRASBOURGELEC_mono12kV = 0.0;
-  i_costs_STRASBOURGELEC_mono12kV = 0.0;
-  j_costs_STRASBOURGELEC_mono12kV = 0.0;
-  k_costs_STRASBOURGELEC_mono12kV = 0.0;
-  c_costs_STRASBOURGELEC_tri_comp = 0.0;
-  d_costs_STRASBOURGELEC_tri_comp = 0.0;
-  e_costs_STRASBOURGELEC_tri_comp = 0.0;
-  c_costs_STRASBOURGELEC_tri_publ = 0.0;
-  d_costs_STRASBOURGELEC_tri_publ = 0.0;
-  e_costs_STRASBOURGELEC_tri_publ = 0.0;
-  c_costs_STRASBOURGELEC_tri_priv = 0.0;
-  d_costs_STRASBOURGELEC_tri_priv = 0.0;
-  e_costs_STRASBOURGELEC_tri_priv = 0.0;
-  c_costs_GREENALP_GRENOBLE_compl = 0.0;
-  d_costs_GREENALP_GRENOBLE_compl = 0.0;
-  c_costs_GREENALP_GRENOBLE_colon = 0.0;
-  d_costs_GREENALP_GRENOBLE_colon = 0.0;
-  c_costs_GREENALP_AUTRE_completA = 0;
-  c_costs_GREENALP_AUTRE_completS = 0;
-  c_costs_GREENALP_AUTRE_colonne_ = 0.0;
-  c_costs_GREENALP_AUTRE_colonneD = 0.0;
-  i_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  j_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  k_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  l_costs_STRASBOURGELEC_mono3kVA = 0.0;
-  l_costs_STRASBOURGELEC_mono12kV = 0.0;
-  m_costs_STRASBOURGELEC_mono12kV = 0.0;
-  n_costs_STRASBOURGELEC_mono12kV = 0.0;
-  o_costs_STRASBOURGELEC_mono12kV = 0.0;
-  p_costs_STRASBOURGELEC_mono12kV = 0.0;
-  q_costs_STRASBOURGELEC_mono12kV = 0.0;
-  f_costs_STRASBOURGELEC_tri_comp = 0.0;
-  g_costs_STRASBOURGELEC_tri_comp = 0.0;
-  h_costs_STRASBOURGELEC_tri_comp = 0.0;
-  f_costs_STRASBOURGELEC_tri_publ = 0.0;
-  g_costs_STRASBOURGELEC_tri_publ = 0.0;
-  h_costs_STRASBOURGELEC_tri_publ = 0.0;
-  e_costs_GREENALP_GRENOBLE_compl = 0.0;
-  f_costs_GREENALP_GRENOBLE_compl = 0.0;
-  d_costs_GREENALP_AUTRE_completA = 0;
-  d_costs_GREENALP_AUTRE_completS = 0;
-  if (puissance <= 36000.0) {
-    /*   % Aerien, sout, aerosout */
-    c_costs_GREENALP_GRENOBLE_compl = 1992.42;
-    d_costs_GREENALP_GRENOBLE_compl = 3610.87;
-    c_costs_GREENALP_GRENOBLE_colon = 411.48;
-    d_costs_GREENALP_GRENOBLE_colon = 751.98;
-    c_costs_GREENALP_AUTRE_completA = 1118;
-    c_costs_GREENALP_AUTRE_completS = 1599;
-    c_costs_GREENALP_AUTRE_colonne_ = 411.48;
-    c_costs_GREENALP_AUTRE_colonneD = 751.98;
-    c_costs_STRASBOURGELEC_mono3kVA = 2354.06;
-    d_costs_STRASBOURGELEC_mono3kVA = 2354.06;
-    e_costs_STRASBOURGELEC_mono3kVA = 2247.33;
-    f_costs_STRASBOURGELEC_mono3kVA = 2247.33;
-    g_costs_STRASBOURGELEC_mono3kVA = 106.75;
-    h_costs_STRASBOURGELEC_mono3kVA = 106.75;
-    c_costs_STRASBOURGELEC_mono12kV = 2683.44;
-    d_costs_STRASBOURGELEC_mono12kV = 2683.44;
-    e_costs_STRASBOURGELEC_mono12kV = 2358.25;
-    f_costs_STRASBOURGELEC_mono12kV = 2247.31;
-    g_costs_STRASBOURGELEC_mono12kV = 2247.31;
-    h_costs_STRASBOURGELEC_mono12kV = 1922.12;
-    i_costs_STRASBOURGELEC_mono12kV = 436.13;
-    j_costs_STRASBOURGELEC_mono12kV = 436.13;
-    k_costs_STRASBOURGELEC_mono12kV = 436.13;
-    c_costs_STRASBOURGELEC_tri_comp = 2832.77;
-    d_costs_STRASBOURGELEC_tri_comp = 2832.77;
-    e_costs_STRASBOURGELEC_tri_comp = 2507.58;
-    c_costs_STRASBOURGELEC_tri_publ = 2247.31;
-    d_costs_STRASBOURGELEC_tri_publ = 2247.31;
-    e_costs_STRASBOURGELEC_tri_publ = 1322.12;
-    c_costs_STRASBOURGELEC_tri_priv = 585.46;
-    d_costs_STRASBOURGELEC_tri_priv = 585.46;
-    e_costs_STRASBOURGELEC_tri_priv = 585.46;
-    costs_ENEDIS_complet_idx_0 = 2210;
-    c_costs_ENEDIS_liaisonPublic_id = 1846;
-    costs_ENEDIS_liaisonPrive_idx_0 = 559;
-    c_costs_GEREDIS_completAerosout = 1834;
-    c_costs_GEREDIS_completSouterra = 1740;
-    c_costs_GEREDIS_liaisonPublic_i = 1453;
-    c_costs_GEREDIS_liaisonPrive_id = 581;
-    e_costs_GREENALP_GRENOBLE_compl = 387.45;
-    f_costs_GREENALP_GRENOBLE_compl = 387.45;
-    d_costs_GREENALP_AUTRE_completA = 112;
-    d_costs_GREENALP_AUTRE_completS = 112;
-    i_costs_STRASBOURGELEC_mono3kVA = 136.85;
-    j_costs_STRASBOURGELEC_mono3kVA = 136.85;
-    k_costs_STRASBOURGELEC_mono3kVA = 136.85;
-    l_costs_STRASBOURGELEC_mono3kVA = 136.85;
-    l_costs_STRASBOURGELEC_mono12kV = 136.85;
-    m_costs_STRASBOURGELEC_mono12kV = 136.85;
-    n_costs_STRASBOURGELEC_mono12kV = 12.03;
-    o_costs_STRASBOURGELEC_mono12kV = 136.85;
-    p_costs_STRASBOURGELEC_mono12kV = 136.85;
-    q_costs_STRASBOURGELEC_mono12kV = 12.03;
-    f_costs_STRASBOURGELEC_tri_comp = 136.85;
-    g_costs_STRASBOURGELEC_tri_comp = 136.85;
-    h_costs_STRASBOURGELEC_tri_comp = 12.03;
-    f_costs_STRASBOURGELEC_tri_publ = 136.85;
-    g_costs_STRASBOURGELEC_tri_publ = 136.85;
-    h_costs_STRASBOURGELEC_tri_publ = 12.03;
-    /* Coming soon pour les puissance superieur à 36 KVA */
-  }
+  prix_branchement(puissance, costs_ENEDIS_complet, costs_ENEDIS_liaisonPublic,
+                   costs_ENEDIS_liaisonPrive, c_costs_GEREDIS_completAerosout,
+                   costs_GEREDIS_completSouterrain, costs_GEREDIS_liaisonPublic,
+                   costs_GEREDIS_liaisonPrive, expl_temp, b_expl_temp,
+                   c_expl_temp, d_expl_temp, &costs_STRASBOURGELEC,
+                   &costs_GREENALP);
   /*  Traitement en fonction du GRD */
-  if (h_strcmp(grd_data, grd_size)) {
+  if (i_strcmp(grd)) {
     b_index = 0;
-  } else if (ab_strcmp(grd_data, grd_size)) {
+  } else if (w_strcmp(grd)) {
     b_index = 1;
-  } else if (bb_strcmp(grd_data, grd_size)) {
+  } else if (x_strcmp(grd)) {
     b_index = 2;
-  } else if (cb_strcmp(grd_data, grd_size)) {
+  } else if (y_strcmp(grd)) {
     b_index = 3;
   } else {
     b_index = -1;
   }
   switch (b_index) {
   case 0:
-    if (y_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = costs_ENEDIS_complet_idx_0;
-    } else if (w_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_ENEDIS_liaisonPublic_id;
-    } else if (x_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = costs_ENEDIS_liaisonPrive_idx_0;
+    if (t_strcmp(typeBranchement)) {
+      cbHT = costs_ENEDIS_complet[0];
+    } else if (u_strcmp(typeBranchement)) {
+      cbHT = costs_ENEDIS_liaisonPublic[0];
+    } else if (v_strcmp(typeBranchement)) {
+      cbHT = costs_ENEDIS_liaisonPrive[0];
     }
     break;
   case 1:
-    if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GEREDIS_completAerosout;
-    } else if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GEREDIS_completSouterra;
-    } else if (w_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GEREDIS_liaisonPublic_i;
-    } else if (x_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GEREDIS_liaisonPrive_id;
+    if (l_strcmp(typeBranchement)) {
+      cbHT = c_costs_GEREDIS_completAerosout[0];
+    } else if (m_strcmp(typeBranchement)) {
+      cbHT = costs_GEREDIS_completSouterrain[0];
+    } else if (u_strcmp(typeBranchement)) {
+      cbHT = costs_GEREDIS_liaisonPublic[0];
+    } else if (v_strcmp(typeBranchement)) {
+      cbHT = costs_GEREDIS_liaisonPrive[0];
     }
     break;
   case 2:
-    if (f_strcmp(commune_data, commune_size)) {
-      if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_GREENALP_GRENOBLE_compl;
-        variable_cost = e_costs_GREENALP_GRENOBLE_compl;
-      } else if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_GREENALP_GRENOBLE_compl;
-        variable_cost = f_costs_GREENALP_GRENOBLE_compl;
-      } else if (u_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_GREENALP_GRENOBLE_colon;
-      } else if (v_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_GREENALP_GRENOBLE_colon;
+    if (g_strcmp(commune)) {
+      if (l_strcmp(typeBranchement)) {
+        cbHT = costs_GREENALP.GRENOBLE.completAerosouterrain[0];
+        variable_cost = costs_GREENALP.GRENOBLE.completAerosouterrain[1];
+      } else if (m_strcmp(typeBranchement)) {
+        cbHT = costs_GREENALP.GRENOBLE.completSouterrain[0];
+        variable_cost = costs_GREENALP.GRENOBLE.completSouterrain[1];
+      } else if (n_strcmp(typeBranchement)) {
+        cbHT = costs_GREENALP.GRENOBLE.colonne[0];
+      } else if (o_strcmp(typeBranchement)) {
+        cbHT = costs_GREENALP.GRENOBLE.colonneDeriv[0];
       }
-    } else if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GREENALP_AUTRE_completA;
-      variable_cost = d_costs_GREENALP_AUTRE_completA;
-    } else if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GREENALP_AUTRE_completS;
-      variable_cost = d_costs_GREENALP_AUTRE_completS;
-    } else if (u_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GREENALP_AUTRE_colonne_;
-    } else if (v_strcmp(typeBranchement_data, typeBranchement_size)) {
-      cbHT = c_costs_GREENALP_AUTRE_colonneD;
+    } else if (l_strcmp(typeBranchement)) {
+      cbHT = costs_GREENALP.AUTRE.completAerosouterrain[0];
+      variable_cost = costs_GREENALP.AUTRE.completAerosouterrain[1];
+    } else if (m_strcmp(typeBranchement)) {
+      cbHT = costs_GREENALP.AUTRE.completSouterrain[0];
+      variable_cost = costs_GREENALP.AUTRE.completSouterrain[1];
+    } else if (n_strcmp(typeBranchement)) {
+      cbHT = costs_GREENALP.AUTRE.colonne[0];
+    } else if (o_strcmp(typeBranchement)) {
+      cbHT = costs_GREENALP.AUTRE.colonneDeriv[0];
     }
     break;
   case 3:
-    if (i_strcmp(phases_data, phases_size)) {
-      if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_STRASBOURGELEC_mono3kVA;
-        variable_cost = i_costs_STRASBOURGELEC_mono3kVA;
-      } else if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_STRASBOURGELEC_mono3kVA;
-        variable_cost = j_costs_STRASBOURGELEC_mono3kVA;
-      } else if (l_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = e_costs_STRASBOURGELEC_mono3kVA;
-        variable_cost = k_costs_STRASBOURGELEC_mono3kVA;
-      } else if (m_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = f_costs_STRASBOURGELEC_mono3kVA;
-        variable_cost = l_costs_STRASBOURGELEC_mono3kVA;
-      } else if (n_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = g_costs_STRASBOURGELEC_mono3kVA;
-      } else if (o_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = h_costs_STRASBOURGELEC_mono3kVA;
+    if (ab_strcmp(phases)) {
+      if (m_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.completSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono3kVA.completSouterrain[1];
+      } else if (l_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.completAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono3kVA.completAerosouterrain[1];
+      } else if (bb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.publicSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono3kVA.publicSouterrain[1];
+      } else if (cb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.publicAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono3kVA.publicAerosouterrain[1];
+      } else if (db_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.priveSouterrain[0];
+      } else if (eb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono3kVA.priveAerosouterrain[0];
       }
-    } else if (p_strcmp(phases_data, phases_size)) {
-      if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = l_costs_STRASBOURGELEC_mono12kV;
-      } else if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = m_costs_STRASBOURGELEC_mono12kV;
-      } else if (q_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = e_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = n_costs_STRASBOURGELEC_mono12kV;
-      } else if (l_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = f_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = o_costs_STRASBOURGELEC_mono12kV;
-      } else if (m_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = g_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = p_costs_STRASBOURGELEC_mono12kV;
-      } else if (r_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = h_costs_STRASBOURGELEC_mono12kV;
-        variable_cost = q_costs_STRASBOURGELEC_mono12kV;
-      } else if (n_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = i_costs_STRASBOURGELEC_mono12kV;
-      } else if (o_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = j_costs_STRASBOURGELEC_mono12kV;
-      } else if (s_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = k_costs_STRASBOURGELEC_mono12kV;
+    } else if (fb_strcmp(phases)) {
+      if (m_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.completSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.completSouterrain[1];
+      } else if (l_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.completAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.completAerosouterrain[1];
+      } else if (gb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.completAerien[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.completAerien[1];
+      } else if (bb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.publicSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.publicSouterrain[1];
+      } else if (cb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.publicAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.publicAerosouterrain[1];
+      } else if (hb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.publicAerien[0];
+        variable_cost = costs_STRASBOURGELEC.mono12kVA.publicAerien[1];
+      } else if (db_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.priveSouterrain[0];
+      } else if (eb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.priveAerosouterrain[0];
+      } else if (ib_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.mono12kVA.priveAerien[0];
       }
-    } else if (t_strcmp(phases_data, phases_size)) {
-      if (j_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_STRASBOURGELEC_tri_comp;
-        variable_cost = f_costs_STRASBOURGELEC_tri_comp;
-      } else if (k_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_STRASBOURGELEC_tri_comp;
-        variable_cost = g_costs_STRASBOURGELEC_tri_comp;
-      } else if (q_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = e_costs_STRASBOURGELEC_tri_comp;
-        variable_cost = h_costs_STRASBOURGELEC_tri_comp;
-      } else if (l_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_STRASBOURGELEC_tri_publ;
-        variable_cost = f_costs_STRASBOURGELEC_tri_publ;
-      } else if (m_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_STRASBOURGELEC_tri_publ;
-        variable_cost = g_costs_STRASBOURGELEC_tri_publ;
-      } else if (r_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = e_costs_STRASBOURGELEC_tri_publ;
-        variable_cost = h_costs_STRASBOURGELEC_tri_publ;
-      } else if (n_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = c_costs_STRASBOURGELEC_tri_priv;
-      } else if (o_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = d_costs_STRASBOURGELEC_tri_priv;
-      } else if (s_strcmp(typeBranchement_data, typeBranchement_size)) {
-        cbHT = e_costs_STRASBOURGELEC_tri_priv;
+    } else if (jb_strcmp(phases)) {
+      if (m_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.completSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.tri.completSouterrain[1];
+      } else if (l_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.completAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.tri.completAerosouterrain[1];
+      } else if (gb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.completAerien[0];
+        variable_cost = costs_STRASBOURGELEC.tri.completAerien[1];
+      } else if (bb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.publicSouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.tri.publicSouterrain[1];
+      } else if (cb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.publicAerosouterrain[0];
+        variable_cost = costs_STRASBOURGELEC.tri.publicAerosouterrain[1];
+      } else if (hb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.publicAerien[0];
+        variable_cost = costs_STRASBOURGELEC.tri.publicAerien[1];
+      } else if (db_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.priveSouterrain[0];
+      } else if (eb_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.priveAerosouterrain[0];
+      } else if (ib_strcmp(typeBranchement)) {
+        cbHT = costs_STRASBOURGELEC.tri.priveAerien[0];
       }
     }
     break;
